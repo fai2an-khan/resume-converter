@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resume Converter</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">⚡ ResumeConverter</div>
+  <div class="subtitle">Upload any resume → Convert to your chosen company template instantly</div>
+</div>
+
+<div class="main-container">
+
+  <!-- LEFT: Upload Panel -->
+  <div class="panel upload-panel">
+    <div class="panel-title">📄 Upload Resume</div>
+    <div class="panel-desc">Select a template below, then upload any PDF resume. AI will reformat it instantly.</div>
+
+    <!-- Template Selector -->
+    <div class="selector-label">Choose Template</div>
+    <div class="template-cards">
+
+      <div class="tcard selected" data-template="contractor">
+        <div class="tcard-badge tcard-green">CC</div>
+        <div class="tcard-info">
+          <div class="tcard-name">Contractor Connect</div>
+          <div class="tcard-desc">3-page · Skill Evaluation Sheet</div>
+        </div>
+        <div class="tcard-tick">✓</div>
+      </div>
+
+      <div class="tcard" data-template="amd">
+        <div class="tcard-badge tcard-red">AMD</div>
+        <div class="tcard-info">
+          <div class="tcard-name">AMD Template</div>
+          <div class="tcard-desc">Info table · Summary · Skills · Projects</div>
+        </div>
+        <div class="tcard-tick">✓</div>
+      </div>
+
+      <div class="tcard" data-template="leadsoc">
+        <div class="tcard-badge tcard-navy">LS</div>
+        <div class="tcard-info">
+          <div class="tcard-name">LeadSoc Template</div>
+          <div class="tcard-desc">Logo header · Footer · Company format</div>
+        </div>
+        <div class="tcard-tick">✓</div>
+      </div>
+
+    </div>
+
+    <!-- Drop Zone -->
+    <div class="drop-zone" id="dropZone">
+      <div class="drop-icon">☁️</div>
+      <div class="drop-text">Drag & drop your PDF here</div>
+      <div class="drop-sub">or</div>
+      <button class="browse-btn" id="browseBtn" type="button">Browse File</button>
+      <input type="file" id="fileInput" accept=".pdf" style="display:none"/>
+      <div class="file-name" id="fileName">No file selected</div>
+    </div>
+
+    <div class="info-box">
+      <div class="info-row"><span>✅</span> PDF files only · Max 10MB</div>
+      <div class="info-row"><span>✅</span> AI-powered extraction via Groq</div>
+      <div class="info-row"><span>✅</span> Downloads as Word (.docx)</div>
+    </div>
+
+    <button class="convert-btn" id="convertBtn" disabled>
+      <span id="btnText">Convert Resume</span>
+      <span id="btnSpinner" class="spinner hidden"></span>
+    </button>
+
+    <div class="error-box hidden" id="errorBox">
+      <span>⚠️</span> <span id="errorMsg"></span>
+    </div>
+  </div>
+
+  <!-- RIGHT: Output Panel -->
+  <div class="panel output-panel">
+    <div class="panel-title">📋 Template Previews</div>
+
+    <!-- Steps / Preview view -->
+    <div id="stepsView">
+
+      <div class="tprev-grid">
+
+        <div class="tprev">
+          <div class="tprev-hdr tprev-green">Contractor Connect</div>
+          <div class="tprev-body">
+            <div class="tprev-row tprev-green-row">Evaluation Sheet Header</div>
+            <div class="tprev-row tprev-green-row">Candidate Info Table</div>
+            <div class="tprev-row tprev-yellow-row">Skill 1 | Skill 2 | Skill 3</div>
+            <hr class="tprev-hr"/>
+            <div class="tprev-row tprev-bold">CANDIDATE NAME</div>
+            <div class="tprev-row tprev-ul">PROFILE SUMMARY</div>
+            <div class="tprev-row tprev-ul">WORK EXPERIENCE</div>
+            <div class="tprev-row tprev-ul">SKILLS</div>
+            <div class="tprev-row tprev-ul">PROJECTS</div>
+            <div class="tprev-row tprev-ul">EDUCATION</div>
+          </div>
+        </div>
+
+        <div class="tprev">
+          <div class="tprev-hdr tprev-red">AMD Template</div>
+          <div class="tprev-body">
+            <div class="tprev-row tprev-bold">Candidate Name (centered)</div>
+            <div class="tprev-row">4-column Info Table</div>
+            <div class="tprev-row">Bachelor · Master · Experience</div>
+            <hr class="tprev-hr"/>
+            <div class="tprev-row tprev-grey-row">Summary:</div>
+            <div class="tprev-row tprev-grey-row">Skills:</div>
+            <div class="tprev-row tprev-grey-row">Projects:</div>
+            <div class="tprev-row tprev-grey-row">Education:</div>
+          </div>
+        </div>
+
+        <div class="tprev">
+          <div class="tprev-hdr tprev-navy">LeadSoc Template</div>
+          <div class="tprev-body">
+            <div class="tprev-row tprev-logo-row">🏢 Logo &nbsp; CANDIDATE NAME</div>
+            <div class="tprev-row tprev-grey-row">Summary:</div>
+            <div class="tprev-row tprev-grey-row">Skills:</div>
+            <div class="tprev-row tprev-grey-row">Projects:</div>
+            <div class="tprev-row tprev-grey-row">Education:</div>
+            <div class="tprev-row tprev-logo-row">— LeadSoc Footer —</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="steps-list">
+        <div class="step"><div class="step-num">1</div><div class="step-info"><div class="step-title">Select a Template</div><div class="step-desc">Contractor Connect, AMD, or LeadSoc</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-info"><div class="step-title">Upload PDF Resume</div><div class="step-desc">Any text-based PDF works</div></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-info"><div class="step-title">AI Converts It</div><div class="step-desc">Groq AI extracts content and builds the template</div></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-info"><div class="step-title">Download DOCX</div><div class="step-desc">Ready Word document in seconds</div></div></div>
+      </div>
+
+    </div>
+
+    <!-- Processing -->
+    <div class="processing-view hidden" id="processingView">
+      <div class="proc-circle"></div>
+      <div class="proc-steps">
+        <div class="proc-step"        id="proc1">📖 Extracting text from PDF...</div>
+        <div class="proc-step dim"    id="proc2">🤖 AI analyzing resume content...</div>
+        <div class="proc-step dim"    id="proc3">📝 Building formatted document...</div>
+        <div class="proc-step dim"    id="proc4">✅ Finalizing output...</div>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div class="success-view hidden" id="successView">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">Resume Converted!</div>
+      <div class="success-name"     id="successName"></div>
+      <div class="success-template" id="successTemplate"></div>
+      <div class="success-desc">Formatted into your selected template and ready to download.</div>
+      <a class="download-btn" id="downloadBtn" href="#">⬇️ Download DOCX</a>
+      <button class="convert-another-btn" id="convertAnotherBtn">Convert Another Resume</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">Built with Groq AI · Contractor Connect · AMD · LeadSoc formats</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
