@@ -25,6 +25,16 @@ TEMPLATE_BUILDERS  = {
     'leadsoc':    build_leadsoc_docx,
 }
 
+# ---------------------------------------------------------------------------
+# Groq model configuration
+# ---------------------------------------------------------------------------
+# `llama-3.3-70b-versatile` was deprecated/decommissioned by Groq on
+# 08/16/2026 (along with llama-3.1-8b-instant). Groq's recommended
+# replacement for it is `openai/gpt-oss-120b` (alt: `qwen/qwen3.6-27b`).
+# The model id is now read from an env var so future Groq deprecations
+# don't require another code change — just update GROQ_MODEL.
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
+
 def allowed_file(f): return '.' in f and f.rsplit('.',1)[1].lower() in ALLOWED_EXTENSIONS
 
 def get_groq_client():
@@ -68,7 +78,7 @@ Return ONLY raw JSON — no markdown fences, no explanation. Start with {{ end w
 Rules: total_experience = "FRESHER" if no work exp, else "1 YEAR" etc. candidate_skills_for_table = 3 most important skills. years = "< 1 Yr" for freshers, "1.0 Yrs" for 1 year.
 """
     resp = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model=GROQ_MODEL,
         messages=[{"role":"user","content":prompt}],
         temperature=0.1, max_tokens=4000)
     content = resp.choices[0].message.content.strip()
@@ -89,11 +99,11 @@ def index(): return render_template('index.html')
 def test_groq():
     try:
         c = get_groq_client()
-        r = c.chat.completions.create(model="llama-3.3-70b-versatile",
+        r = c.chat.completions.create(model=GROQ_MODEL,
             messages=[{"role":"user","content":"Say OK"}], max_tokens=5)
-        return jsonify({"status":"ok","response":r.choices[0].message.content})
+        return jsonify({"status":"ok","model":GROQ_MODEL,"response":r.choices[0].message.content})
     except Exception as e:
-        return jsonify({"status":"error","error":str(e)}), 500
+        return jsonify({"status":"error","model":GROQ_MODEL,"error":str(e)}), 500
 
 @app.route('/convert', methods=['POST'])
 def convert():
